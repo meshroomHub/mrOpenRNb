@@ -67,7 +67,7 @@ venv/bin/python -c "import tinycudann, nerfacc, torch, systems; print('CUDA:', t
 
 ## Pipeline template
 
-`meshroom/linoUniPsOpenRnb.mgt` (*File > New Pipeline > Lino Uni Ps Open Rnb*) runs the structure-from-motion of
+`meshroom/multiViewPhotometricStereoOpenrnb.mgt` (*File > New Pipeline > Multi View Photometric Stereo Openrnb*) runs the structure-from-motion of
 AliceVision, segments the object with SAM 3, exports the undistorted images, estimates the normals with `LINOUniPS` and
 reconstructs the mesh with `OpenRNb` (quick settings: 1000 steps, resolution 512).
 
@@ -166,7 +166,7 @@ overrides it) is only a fallback: the node adds it to the Python path when Open-
 ```
 mrOpenRNb/
 ├── meshroom/
-│   ├── linoUniPsOpenRnb.mgt       # Pipeline template
+│   ├── multiViewPhotometricStereoOpenrnb.mgt       # Pipeline template
 │   └── OpenRNb/
 │       ├── __init__.py
 │       └── OpenRNb.py             # Meshroom node definition

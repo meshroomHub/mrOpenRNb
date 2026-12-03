@@ -16,7 +16,12 @@
             "SfMTransfer": "2.2",
             "StructureFromMotion": "3.3"
         },
-        "template": true
+        "template": true,
+        "templateInfo": {
+            "label": "Multi-View Photometric Stereo (Open-RNb)",
+            "category": "Photometric Stereo",
+            "description": "From multi-view, multi-light images to a mesh: camera poses by structure from motion, object masks, universal photometric stereo (LINO-UniPS) for the normal map of each viewpoint, then multi-view normal integration (Open-RNb), which fuses the normal maps into one surface."
+        }
     },
     "graph": {
         "CameraInit_1": {
@@ -25,51 +30,68 @@
                 0,
                 0
             ],
-            "inputs": {}
+            "inputs": {},
+            "internalInputs": {
+                "comment": "Input images (multi-view, multi-light) and their camera metadata.",
+                "color": "#575963"
+            }
         },
         "ExportImages_1": {
             "nodeType": "ExportImages",
             "position": [
-                1800,
+                1980,
                 0
             ],
             "inputs": {
                 "input": "{IntrinsicsTransforming_1.input}",
                 "target": "{IntrinsicsTransforming_1.output}",
                 "masksFolders": [
-                    "{ImageSegmentationSam3_1.output}"
+                    "{FeatureExtraction_1.masksFolder}"
                 ],
                 "outputFileType": "png"
+            },
+            "internalInputs": {
+                "label": "ExportPS",
+                "comment": "Undistorted, masked photometric stereo images, read by the photometric stereo node.",
+                "color": "#4F7566"
             }
         },
         "FeatureExtraction_1": {
             "nodeType": "FeatureExtraction",
             "position": [
-                600,
+                660,
                 0
             ],
             "inputs": {
                 "input": "{ImageSegmentationSam3_1.input}",
                 "masksFolder": "{ImageSegmentationSam3_1.output}"
+            },
+            "internalInputs": {
+                "comment": "Features of each image (keypoints or AprilTags), used to align the cameras.",
+                "color": "#3E5C76"
             }
         },
         "FeatureExtraction_2": {
             "nodeType": "FeatureExtraction",
             "position": [
-                499,
-                153
+                440,
+                320
             ],
             "inputs": {
                 "input": "{SfMFilter_1.outputSfMData_selected}",
                 "describerTypes": [
                     "tag16h5"
                 ]
+            },
+            "internalInputs": {
+                "comment": "Features of each image (keypoints or AprilTags), used to align the cameras.",
+                "color": "#3E5C76"
             }
         },
         "FeatureMatching_1": {
             "nodeType": "FeatureMatching",
             "position": [
-                1000,
+                1100,
                 0
             ],
             "inputs": {
@@ -80,12 +102,16 @@
                     "dspsift",
                     "tag16h5"
                 ]
+            },
+            "internalInputs": {
+                "comment": "Matches the features between the paired images.",
+                "color": "#3E5C76"
             }
         },
         "ImageMatching_1": {
             "nodeType": "ImageMatching",
             "position": [
-                800,
+                880,
                 0
             ],
             "inputs": {
@@ -94,12 +120,16 @@
                     "{FeatureExtraction_1.output}",
                     "{FeatureExtraction_2.output}"
                 ]
+            },
+            "internalInputs": {
+                "comment": "Pairs of images likely to see the same part of the object.",
+                "color": "#3E5C76"
             }
         },
         "ImageSegmentationSam3_1": {
             "nodeType": "ImageSegmentationSam3",
             "position": [
-                400,
+                440,
                 0
             ],
             "inputs": {
@@ -107,22 +137,31 @@
                 "prompt": "stone",
                 "keepFilename": false,
                 "extensionOut": "png"
+            },
+            "internalInputs": {
+                "comment": "Mask of the object in each image, from a text prompt (SAM 3).",
+                "color": "#575963"
             }
         },
         "IntrinsicsTransforming_1": {
             "nodeType": "IntrinsicsTransforming",
             "position": [
-                1600,
+                1760,
                 0
             ],
             "inputs": {
                 "input": "{SfMTransfer_1.output}"
+            },
+            "internalInputs": {
+                "label": "UndistortPS",
+                "comment": "Undistorted cameras of all the photometric stereo images (one per LED and per pose).",
+                "color": "#4F7566"
             }
         },
         "LINOUniPS_1": {
             "nodeType": "LINOUniPS",
             "position": [
-                2000,
+                2200,
                 0
             ],
             "inputs": {
@@ -130,12 +169,16 @@
                 "downscale": 2,
                 "excludePoseReferenceImage": true,
                 "maskPoseReferenceOnly": true
+            },
+            "internalInputs": {
+                "comment": "Universal photometric stereo (LINO-UniPS): normal map of each pose, without light calibration.",
+                "color": "#4F7566"
             }
         },
         "OpenRNb_1": {
             "nodeType": "OpenRNb",
             "position": [
-                2200,
+                2420,
                 0
             ],
             "inputs": {
@@ -143,34 +186,47 @@
                 "inputMaskFolder": "{LINOUniPS_1.outputMaskFolder}",
                 "maxSteps": 1000,
                 "meshResolution": 512
+            },
+            "internalInputs": {
+                "comment": "Multi-view normal integration (Open-RNb): one mesh from the normal maps of all the poses.",
+                "color": "#9A7448"
             }
         },
         "SfMFilter_1": {
             "nodeType": "SfMFilter",
             "position": [
-                200,
+                220,
                 0
             ],
             "inputs": {
                 "inputFile": "{CameraInit_1.output}",
                 "expression": "contains(path, \"all_leds\")"
+            },
+            "internalInputs": {
+                "comment": "Keeps the views used to align the cameras: one reference image per pose.",
+                "color": "#575963"
             }
         },
         "SfMTransfer_1": {
             "nodeType": "SfMTransfer",
             "position": [
-                1400,
+                1540,
                 0
             ],
             "inputs": {
                 "input": "{SfMFilter_1.inputFile}",
                 "reference": "{StructureFromMotion_1.output}"
+            },
+            "internalInputs": {
+                "label": "PosesToPS",
+                "comment": "Gives each multi-light image the pose computed by the structure from motion for its viewpoint.",
+                "color": "#4F7566"
             }
         },
         "StructureFromMotion_1": {
             "nodeType": "StructureFromMotion",
             "position": [
-                1200,
+                1320,
                 0
             ],
             "inputs": {
@@ -181,6 +237,10 @@
                 ],
                 "describerTypes": "{FeatureMatching_1.describerTypes}",
                 "interFileExtension": ".abc"
+            },
+            "internalInputs": {
+                "comment": "Camera poses and intrinsics, with a sparse point cloud.",
+                "color": "#3E5C76"
             }
         }
     }
